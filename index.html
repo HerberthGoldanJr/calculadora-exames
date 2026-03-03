@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Custos - Laboratório</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .info-box {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .params-box {
+            background: #fff9e6;
+            border-left: 4px solid #ffa500;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+        }
+
+        .params-box h3 {
+            color: #ffa500;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .param-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .param-item label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .param-item input {
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background-color: white;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+
+        input[readonly] {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            padding-top: 15px;
+            margin-top: 10px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .result-label {
+            font-size: 14px;
+        }
+
+        .result-value {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .result-final {
+            font-size: 24px !important;
+            color: #ffed4e;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .params-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Calculadora de Exames</h1>
+        <p class="subtitle">Laboratório de Análises Clínicas</p>
+
+        <div class="params-box">
+            <h3>⚙️ Parâmetros do Laboratório (editável para simulações)</h3>
+            <div class="params-grid">
+                <div class="param-item">
+                    <label>Custo Fixo Mensal (R$)</label>
+                    <input type="number" id="custoFixoMensal" value="12000" step="100" min="0">
+                </div>
+                <div class="param-item">
+                    <label>Dias Úteis/Mês</label>
+                    <input type="number" id="diasUteis" value="22" step="1" min="1">
+                </div>
+                <div class="param-item">
+                    <label>Exames por Dia</label>
+                    <input type="number" id="examesPorDia" value="150" step="10" min="1">
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>📊 Custo Fixo por Exame (calculado automaticamente)</h3>
+            <div style="font-size: 24px; font-weight: bold; color: #667eea; text-align: center; margin-top: 10px;">
+                R$ <span id="custoFixoPorExame">3,64</span>
+            </div>
+            <div style="text-align: center; font-size: 12px; color: #999; margin-top: 5px;">
+                = Custo Fixo Mensal ÷ (Dias Úteis × Exames/Dia)
+            </div>
+        </div>
+
+        <form id="calculadora">
+            <div class="form-group">
+                <label for="nomeExame">Nome do Exame</label>
+                <input type="text" id="nomeExame" placeholder="Ex: Hemograma, Vitamina D, etc." required>
+            </div>
+
+            <div class="form-group">
+                <label for="tipoMaterial">Tipo de Material de Coleta</label>
+                <select id="tipoMaterial" required>
+                    <option value="">Selecione o tipo de material</option>
+                    <option value="6.04">SANGUE (R$ 6,04)</option>
+                    <option value="2.00">URINA NORMAL (R$ 2,00)</option>
+                    <option value="11.86">URINA 24H (R$ 11,86)</option>
+                    <option value="2.00">URINA INFANTIL (R$ 2,00)</option>
+                    <option value="0.69">FEZES (R$ 0,69)</option>
+                    <option value="0">SALIVA (R$ 0,00)</option>
+                    <option value="custom">Personalizado (digitar valor)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="custoMaterialGroup" style="display: none;">
+                <label for="custoMaterial">Custo Material de Coleta (R$)</label>
+                <input type="number" id="custoMaterial" step="0.01" min="0" value="0" readonly>
+                <p class="help-text">Valor calculado automaticamente</p>
+            </div>
+
+            <div class="input-group">
+                <div class="form-group">
+                    <label for="custoApoio">Custo Lab. Apoio (R$)</label>
+                    <input type="number" id="custoApoio" step="0.01" min="0" value="0" required>
+                    <p class="help-text">Terceirização (se houver)</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="margem">Margem de Lucro (%)</label>
+                    <input type="number" id="margem" step="1" min="0" value="55" required>
+                    <p class="help-text">Padrão: 55%</p>
+                </div>
+            </div>
+
+            <button type="submit">Calcular Valor de Venda 💰</button>
+        </form>
+
+        <div class="result-box" id="resultado">
+            <div class="result-title" id="resultNome">Resultado do Cálculo</div>
+            <div class="result-item">
+                <span class="result-label">Material de Coleta:</span>
+                <span class="result-value" id="resMaterial">R$ 0,00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Custo Fixo por Exame:</span>
+                <span class="result-value" id="resCustoFixo">R$ 3,64</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Custo Lab. Apoio:</span>
+                <span class="result-value" id="resApoio">R$ 0,00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Custo Total:</span>
+                <span class="result-value" id="resCustoTotal">R$ 0,00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Margem aplicada:</span>
+                <span class="result-value" id="resMargem">55%</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Valor de Venda (arredondado):</span>
+                <span class="result-value result-final" id="resVendaFinal">R$ 0,00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Função para calcular o custo fixo por exame
+        function calcularCustoFixoPorExame() {
+            const custoFixoMensal = parseFloat(document.getElementById('custoFixoMensal').value) || 12000;
+            const diasUteis = parseFloat(document.getElementById('diasUteis').value) || 22;
+            const examesPorDia = parseFloat(document.getElementById('examesPorDia').value) || 150;
+            
+            const totalExames = diasUteis * examesPorDia;
+            const custoFixoPorExame = custoFixoMensal / totalExames;
+            
+            document.getElementById('custoFixoPorExame').textContent = custoFixoPorExame.toFixed(2).replace('.', ',');
+            
+            return custoFixoPorExame;
+        }
+
+        // Atualizar custo fixo quando os parâmetros mudarem
+        document.getElementById('custoFixoMensal').addEventListener('input', calcularCustoFixoPorExame);
+        document.getElementById('diasUteis').addEventListener('input', calcularCustoFixoPorExame);
+        document.getElementById('examesPorDia').addEventListener('input', calcularCustoFixoPorExame);
+
+        // Controlar a mudança do tipo de material
+        document.getElementById('tipoMaterial').addEventListener('change', function() {
+            const custoMaterialInput = document.getElementById('custoMaterial');
+            const custoMaterialGroup = document.getElementById('custoMaterialGroup');
+            const value = this.value;
+
+            if (value === 'custom') {
+                // Modo personalizado - permitir editar
+                custoMaterialInput.readOnly = false;
+                custoMaterialInput.value = '0';
+                custoMaterialGroup.style.display = 'block';
+                custoMaterialInput.focus();
+            } else if (value !== '') {
+                // Valor pré-definido - calcular automaticamente
+                custoMaterialInput.readOnly = true;
+                custoMaterialInput.value = value;
+                custoMaterialGroup.style.display = 'block';
+            } else {
+                // Nenhum selecionado
+                custoMaterialInput.value = '0';
+                custoMaterialGroup.style.display = 'none';
+            }
+        });
+
+        document.getElementById('calculadora').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Pegar custo fixo calculado
+            const custoFixoPorExame = calcularCustoFixoPorExame();
+
+            // Pegar valores do formulário
+            const nomeExame = document.getElementById('nomeExame').value;
+            const custoMaterial = parseFloat(document.getElementById('custoMaterial').value) || 0;
+            const custoApoio = parseFloat(document.getElementById('custoApoio').value) || 0;
+            const margem = parseFloat(document.getElementById('margem').value) || 55;
+
+            // Calcular custo total
+            const custoTotal = custoMaterial + custoFixoPorExame + custoApoio;
+
+            // Calcular valor com margem
+            const valorComMargem = custoTotal * (1 + margem / 100);
+
+            // Arredondar para cima
+            const valorVendaFinal = Math.ceil(valorComMargem);
+
+            // Exibir resultados
+            document.getElementById('resultNome').textContent = `📋 ${nomeExame}`;
+            document.getElementById('resMaterial').textContent = `R$ ${custoMaterial.toFixed(2).replace('.', ',')}`;
+            document.getElementById('resCustoFixo').textContent = `R$ ${custoFixoPorExame.toFixed(2).replace('.', ',')}`;
+            document.getElementById('resApoio').textContent = `R$ ${custoApoio.toFixed(2).replace('.', ',')}`;
+            document.getElementById('resCustoTotal').textContent = `R$ ${custoTotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('resMargem').textContent = `${margem}%`;
+            document.getElementById('resVendaFinal').textContent = `R$ ${valorVendaFinal.toFixed(2).replace('.', ',')}`;
+
+            // Mostrar resultado
+            const resultBox = document.getElementById('resultado');
+            resultBox.classList.remove('show');
+            setTimeout(() => {
+                resultBox.classList.add('show');
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        });
+
+        // Calcular custo fixo inicial
+        calcularCustoFixoPorExame();
+    </script>
+</body>
+</html>
